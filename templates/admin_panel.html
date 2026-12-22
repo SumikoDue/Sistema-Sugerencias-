@@ -1,0 +1,560 @@
+<!DOCTYPE html>
+<html lang="{{ 'en' if lang == 'en' else 'es' }}">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23facc15' stroke='%231f2937' stroke-width='1.8'%3E%3Cpath d='M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7c.7.5 1 1.3 1 2.3h6c0-1 .3-1.8 1-2.3A7 7 0 0 0 12 2z'/%3E%3C/svg%3E">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Raleway:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <title>Panel Administrador - Sistema de sugerencia</title>
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+        
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #f4f6f9;
+            color: #1e293b;
+        }
+        
+        h1,
+        h2,
+        h3,
+        h4,
+        th,
+        button,
+        .btn,
+        a.btn,
+        label {
+            font-family: 'Raleway', sans-serif;
+        }
+        
+        .topbar {
+            background: #0b3979;
+            color: #ffffff;
+            padding: 18px 28px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.12);
+        }
+        
+        .topbar h1 {
+            margin: 0;
+            font-size: 24px;
+            font-weight: 700;
+            color: #ffffff;
+        }
+        
+        .container {
+            padding: 20px;
+        }
+        
+        .toolbar {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin: 16px 0;
+        }
+        
+        .btn {
+            padding: 10px 16px;
+            border-radius: 8px;
+            background: #0b3979;
+            color: #fff;
+            text-decoration: none;
+            border: 0;
+            cursor: pointer;
+            font-weight: 700;
+            font-size: 14px;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+        
+        .btn:hover {
+            background: #082b5c;
+        }
+        
+        .btn-sm {
+            padding: 5px 10px;
+            font-size: 12px;
+            border-radius: 6px;
+        }
+        
+        .btn-danger {
+            background: #b91c1c;
+        }
+        
+        .btn-danger:hover {
+            background: #991b1b;
+        }
+        
+        .btn-sec {
+            background: #475569;
+        }
+        
+        .btn-sec:hover {
+            background: #334155;
+        }
+        
+        .table-wrap {
+            overflow-x: auto;
+            background: #fff;
+            border-radius: 10px;
+            box-shadow: 0 4px 14px rgba(0, 0, 0, .06);
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 13px;
+        }
+        
+        th,
+        td {
+            border: 1px solid #e2e8f0;
+            padding: 8px;
+            text-align: left;
+            vertical-align: top;
+        }
+        
+        th {
+            background: #0b3979;
+            color: #fff;
+            white-space: nowrap;
+        }
+        
+        .modal-box {
+            display: none;
+            background: #fff;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 6px 20px rgba(0, 0, 0, .12);
+            margin-bottom: 20px;
+            border: 1px solid #cbd5e1;
+        }
+        
+        .grid-form {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+            gap: 12px;
+        }
+        
+        .pago-box {
+            background: #f8fafc;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            padding: 12px;
+            margin-top: 12px;
+        }
+        
+        .checks-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 14px;
+            margin-bottom: 10px;
+        }
+        
+        .checks-row label {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            margin: 0;
+            font-size: 13px;
+            cursor: pointer;
+        }
+        
+        label {
+            display: block;
+            font-size: 12px;
+            font-weight: 700;
+            margin-bottom: 4px;
+        }
+        
+        input[type="text"],
+        input[type="number"],
+        input[type="date"],
+        select,
+        textarea {
+            width: 100%;
+            padding: 7px 8px;
+            border: 1px solid #cbd5e1;
+            border-radius: 6px;
+            font-size: 13px;
+        }
+        
+        textarea {
+            min-height: 60px;
+        }
+        
+        .flash {
+            padding: 10px 14px;
+            border-radius: 6px;
+            margin-bottom: 12px;
+            background: #dcfce7;
+            color: #166534;
+            font-weight: 600;
+        }
+    </style>
+</head>
+
+<body>
+    <header class="topbar">
+        <h1>Gestión de Sugerencias (Administrador)</h1>
+    </header>
+
+    <div class="container">
+        {% with messages = get_flashed_messages(with_categories=true) %} {% for cat, msg in messages %}
+        <div class="flash">{{ msg }}</div>
+        {% endfor %} {% endwith %}
+
+        <!-- Formulario Insertar -->
+        <div id="box-insert" class="modal-box">
+            <h3>Insertar nueva sugerencia</h3>
+            <form method="POST" action="{{ url_for('admin_insert') }}">
+                <div class="grid-form">
+                    <div><label>Idioma</label><input name="idioma" value="Español" required></div>
+                    <div><label>Fecha registro</label><input type="date" name="fecha_registro" required></div>
+                    <div><label>Número SAP</label><input name="numero_sap" required></div>
+                    <div><label>Área / Estación</label><input name="area_estacion" required></div>
+                    <div><label>Departamentos Idea</label><input name="departamentos_idea" required></div>
+                    <div><label>Reducir / Eliminar</label><input name="reducir_eliminar" required></div>
+                    <div><label>Título Idea</label><input name="titulo_idea" required></div>
+                    <div><label>Nombre Completo</label><input name="nombre_completo" required></div>
+                    <div><label>Situación Actual</label><textarea name="situacion_actual" required></textarea></div>
+                    <div><label>Idea / Beneficio</label><textarea name="idea_beneficio" required></textarea></div>
+                    <div>
+                        <label>Aprobada</label>
+                        <select name="aprobada"><option>Pendiente</option><option>Si</option><option>No</option></select>
+                    </div>
+                    <div><label>Razón</label><input name="razon"></div>
+                    <div>
+                        <label>Implementada</label>
+                        <select name="implementada"><option value="">(En blanco)</option><option>Implementada</option><option>En Proceso</option><option>No Viable</option></select>
+                    </div>
+                    <div><label>Responsable</label><input name="responsable"></div>
+                    <div><label>Departamento Admin</label><input name="departamento_admin"></div>
+                </div>
+
+                <div class="pago-box">
+                    <label>Opciones de Pago</label>
+                    <div class="checks-row">
+                        <label><input type="checkbox" name="monto_100"> $100</label>
+                        <label><input type="checkbox" name="monto_200"> $200</label>
+                        <label><input type="checkbox" name="monto_300"> $300</label>
+                        <label><input type="checkbox" name="monto_1000"> $1000</label>
+                        <label><input type="checkbox" name="pagado"> Pagado</label>
+                        <label><input type="checkbox" name="pago_opciones" value="Transferencia"> Transferencia</label>
+                        <label><input type="checkbox" name="pago_opciones" value="Nómina"> Nómina</label>
+                        <label><input type="checkbox" name="pago_opciones" value="Efectivo"> Efectivo</label>
+                        <label><input type="checkbox" name="pago_opciones" value="Vales"> Vales</label>
+                    </div>
+                    <div>
+                        <label>Notas de Pago</label>
+                        <input type="text" name="notas_pago" placeholder="Escribe notas o detalles del pago...">
+                    </div>
+                </div>
+
+                <br>
+                <button type="submit" class="btn">Guardar registro</button>
+            </form>
+        </div>
+
+        <!-- Formulario Modificar -->
+        <div id="box-update" class="modal-box">
+            <h3>Modificar registro por ID</h3>
+            <form id="form-update" method="POST" action="">
+                <div class="grid-form">
+                    <div>
+                        <label>ID a modificar</label>
+                        <input id="upd-id" type="number" min="1" required oninput="actualizarActionModificar(this.value)">
+                    </div>
+                    <div><label>Idioma</label><input id="upd-idioma" name="idioma" required></div>
+                    <div><label>Fecha registro</label><input id="upd-fecha" type="date" name="fecha_registro" required></div>
+                    <div><label>Número SAP</label><input id="upd-sap" name="numero_sap" required></div>
+                    <div><label>Área / Estación</label><input id="upd-area" name="area_estacion" required></div>
+                    <div><label>Departamentos Idea</label><input id="upd-depto-idea" name="departamentos_idea" required></div>
+                    <div><label>Reducir / Eliminar</label><input id="upd-reducir" name="reducir_eliminar" required></div>
+                    <div><label>Título Idea</label><input id="upd-titulo" name="titulo_idea" required></div>
+                    <div><label>Nombre Completo</label><input id="upd-nombre" name="nombre_completo" required></div>
+                    <div><label>Situación Actual</label><textarea id="upd-situacion" name="situacion_actual" required></textarea></div>
+                    <div><label>Idea / Beneficio</label><textarea id="upd-beneficio" name="idea_beneficio" required></textarea></div>
+                    <div>
+                        <label>Aprobada</label>
+                        <select id="upd-aprobada" name="aprobada">
+                            <option value="Pendiente">Pendiente</option>
+                            <option value="Si">Si</option>
+                            <option value="No">No</option>
+                        </select>
+                    </div>
+                    <div><label>Razón</label><input id="upd-razon" name="razon"></div>
+                    <div>
+                        <label>Implementada</label>
+                        <select id="upd-implementada" name="implementada">
+                            <option value="">(En blanco)</option>
+                            <option value="Implementada">Implementada</option>
+                            <option value="En Proceso">En Proceso</option>
+                            <option value="No Viable">No Viable</option>
+                        </select>
+                    </div>
+                    <div><label>Responsable</label><input id="upd-responsable" name="responsable"></div>
+                    <div><label>Departamento Admin</label><input id="upd-depto-admin" name="departamento_admin"></div>
+                </div>
+
+                <div class="pago-box">
+                    <label>Opciones de Pago (marca las que apliquen)</label>
+                    <div class="checks-row">
+                        <label><input id="upd-m100" type="checkbox" name="monto_100"> $100</label>
+                        <label><input id="upd-m200" type="checkbox" name="monto_200"> $200</label>
+                        <label><input id="upd-m300" type="checkbox" name="monto_300"> $300</label>
+                        <label><input id="upd-m1000" type="checkbox" name="monto_1000"> $1000</label>
+                        <label><input id="upd-pagado" type="checkbox" name="pagado"> Pagado</label>
+                        <label><input class="upd-pago-op" type="checkbox" name="pago_opciones" value="Transferencia"> Transferencia</label>
+                        <label><input class="upd-pago-op" type="checkbox" name="pago_opciones" value="Nómina"> Nómina</label>
+                        <label><input class="upd-pago-op" type="checkbox" name="pago_opciones" value="Efectivo"> Efectivo</label>
+                        <label><input class="upd-pago-op" type="checkbox" name="pago_opciones" value="Vales"> Vales</label>
+                    </div>
+                    <div>
+                        <label>Notas de Pago</label>
+                        <input id="upd-notas-pago" type="text" name="notas_pago" placeholder="Escribe notas de pago...">
+                    </div>
+                </div>
+
+                <br>
+                <button type="submit" class="btn">Modificar</button>
+            </form>
+        </div>
+
+        <!-- Formulario Eliminar -->
+        <div id="box-delete" class="modal-box">
+            <h3>Eliminar registro por ID</h3>
+            <form id="form-delete" method="POST" action="" onsubmit="return confirm('¿Seguro que deseas eliminar este registro?');">
+                <label>ID a eliminar</label>
+                <input type="number" min="1" required style="max-width:200px;" oninput="document.getElementById('form-delete').action='/admin/delete/' + this.value;">
+                <br><br>
+                <button type="submit" class="btn btn-danger">Eliminar</button>
+            </form>
+        </div>
+
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Acción</th>
+                        <th>ID</th>
+                        <th>Idioma</th>
+                        <th>Fecha</th>
+                        <th>SAP</th>
+                        <th>Depto Idea</th>
+                        <th>Área / Estación</th>
+                        <th>Reducir / Eliminar</th>
+                        <th>Título Idea</th>
+                        <th>Situación Actual</th>
+                        <th>Idea / Beneficio</th>
+                        <th>Nombre</th>
+                        <th>Aprobada</th>
+                        <th>Razón</th>
+                        <th>Implementada</th>
+                        <th>Responsable</th>
+                        <th>Depto Admin</th>
+                        <th>$100</th>
+                        <th>$200</th>
+                        <th>$300</th>
+                        <th>$1000</th>
+                        <th>Pagado</th>
+                        <th>Opciones Pago</th>
+                        <th>Notas Pago</th>
+                        <th>FY</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for s in sugerencias %}
+                    <tr>
+                        <td>
+                            <button type="button" class="btn btn-sm" data-id="{{ s.Id }}" data-idioma="{{ s.Idioma }}" data-fecha="{{ s.Fecha_Registro }}" data-sap="{{ s.Numero_SAP }}" data-area="{{ s.Area_Estacion }}" data-depto="{{ s.Departamento }}" data-reducir="{{ s.Reducir_Eliminar }}"
+                                data-titulo="{{ s.Titulo_Idea }}" data-situacion="{{ s.Situacion_Act }}" data-beneficio="{{ s.Idea_Beneficiio }}" data-nombre="{{ s.Nombre_completo }}" data-aprobada="{{ s.Aprobada }}" data-razon="{{ s.Razon or '' }}" data-implementada="{{ s.Implementada or '' }}"
+                                data-responsable="{{ s.Responsable or '' }}" data-deptoadmin="{{ s.Departamento_Admin or '' }}" data-m100="{{ '1' if s.Monto_100 else '0' }}" data-m200="{{ '1' if s.Monto_200 else '0' }}" data-m300="{{ '1' if s.Monto_300 else '0' }}"
+                                data-m1000="{{ '1' if s.Monto_1000 else '0' }}" data-pagado="{{ '1' if s.Pagado else '0' }}" data-pagoops="{{ s.Pago_Opciones or '' }}" data-notaspago="{{ s.Notas_Pago or '' }}" onclick="cargarEnModificar(this)">Modificar</button>
+                        </td>
+                        <td>{{ s.Id }}</td>
+                        <td>{{ s.Idioma }}</td>
+                        <td>{{ s.Fecha_Registro }}</td>
+                        <td>{{ s.Numero_SAP }}</td>
+                        <td>{{ s.Departamento }}</td>
+                        <td>{{ s.Area_Estacion }}</td>
+                        <td>{{ s.Reducir_Eliminar }}</td>
+                        <td>{{ s.Titulo_Idea }}</td>
+                        <td>{{ s.Situacion_Act }}</td>
+                        <td>{{ s.Idea_Beneficiio }}</td>
+                        <td>{{ s.Nombre_completo }}</td>
+                        <td>{{ s.Aprobada }}</td>
+                        <td>{{ s.Razon or '' }}</td>
+                        <td>{{ s.Implementada or '' }}</td>
+                        <td>{{ s.Responsable or '' }}</td>
+                        <td>{{ s.Departamento_Admin or '' }}</td>
+                        <td>{{ 'Sí' if s.Monto_100 else 'No' }}</td>
+                        <td>{{ 'Sí' if s.Monto_200 else 'No' }}</td>
+                        <td>{{ 'Sí' if s.Monto_300 else 'No' }}</td>
+                        <td>{{ 'Sí' if s.Monto_1000 else 'No' }}</td>
+                        <td>{{ 'Sí' if s.Pagado else 'No' }}</td>
+                        <td>{{ s.Pago_Opciones or '' }}</td>
+                        <td>{{ s.Notas_Pago or '' }}</td>
+                        <td>{{ s.Anio_Fiscal }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <div class="toolbar">
+            <button type="button" class="btn" onclick="toggleBox('box-insert')">Insertar</button>
+            <button type="button" class="btn" onclick="toggleBox('box-update')">Modificar</button>
+            <button type="button" class="btn btn-danger" onclick="toggleBox('box-delete')">Eliminar</button>
+            <a class="btn" href="{{ url_for('admin_charts') }}">Gráficas</a>
+            <a class="btn btn-sec" href="{{ url_for('salir') }}">Salir</a>
+        </div>
+    </div>
+
+    <script>
+        function toggleBox(id) {
+            const el = document.getElementById(id);
+            el.style.display = (el.style.display === 'block') ? 'none' : 'block';
+        }
+
+        function actualizarActionModificar(val) {
+            document.getElementById('form-update').action = val ? ('/admin/update/' + val) : '';
+        }
+
+        function cargarEnModificar(btn) {
+            const d = btn.dataset;
+            document.getElementById('box-update').style.display = 'block';
+            document.getElementById('upd-id').value = d.id;
+            actualizarActionModificar(d.id);
+
+            document.getElementById('upd-idioma').value = d.idioma || 'Español';
+            document.getElementById('upd-fecha').value = (d.fecha || '').slice(0, 10);
+            document.getElementById('upd-sap').value = d.sap || '';
+            document.getElementById('upd-area').value = d.area || '';
+            document.getElementById('upd-depto-idea').value = d.depto || '';
+            document.getElementById('upd-reducir').value = d.reducir || '';
+            document.getElementById('upd-titulo').value = d.titulo || '';
+            document.getElementById('upd-nombre').value = d.nombre || '';
+            document.getElementById('upd-situacion').value = d.situacion || '';
+            document.getElementById('upd-beneficio').value = d.beneficio || '';
+            document.getElementById('upd-aprobada').value = d.aprobada || 'Pendiente';
+            document.getElementById('upd-razon').value = d.razon || '';
+            document.getElementById('upd-implementada').value = d.implementada || '';
+            document.getElementById('upd-responsable').value = d.responsable || '';
+            document.getElementById('upd-depto-admin').value = d.deptoadmin || '';
+
+            document.getElementById('upd-m100').checked = d.m100 === '1';
+            document.getElementById('upd-m200').checked = d.m200 === '1';
+            document.getElementById('upd-m300').checked = d.m300 === '1';
+            document.getElementById('upd-m1000').checked = d.m1000 === '1';
+            document.getElementById('upd-pagado').checked = d.pagado === '1';
+
+            const seleccionadas = (d.pagoops || '').split(',').map(x => x.trim()).filter(Boolean);
+            document.querySelectorAll('.upd-pago-op').forEach(chk => {
+                chk.checked = seleccionadas.includes(chk.value);
+            });
+
+            document.getElementById('upd-notas-pago').value = d.notaspago || '';
+            document.getElementById('box-update').scrollIntoView({
+                behavior: 'smooth'
+            });
+        }
+    </script>
+
+    {% if lang == 'en' %}
+    <script>
+        (function() {
+            const dict = {
+                "Gestión de Sugerencias (Administrador)": "Suggestion Management (Administrator)",
+                "Insertar nueva sugerencia": "Insert new suggestion",
+                "Modificar registro por ID": "Modify record by ID",
+                "Eliminar registro por ID": "Delete record by ID",
+                "ID a modificar": "ID to modify",
+                "ID a eliminar": "ID to delete",
+                "Idioma": "Language",
+                "Fecha registro": "Registration date",
+                "Número SAP": "SAP Number",
+                "Área / Estación": "Area / Station",
+                "Departamentos Idea": "Idea Departments",
+                "Reducir / Eliminar": "Reduce / Eliminate",
+                "Título Idea": "Idea Title",
+                "Nombre Completo": "Full Name",
+                "Situación Actual": "Current Situation",
+                "Idea / Beneficio": "Idea / Benefit",
+                "Aprobada": "Approved",
+                "Razón": "Reason",
+                "Implementada": "Implemented",
+                "Responsable": "Responsible",
+                "Departamento Admin": "Admin Department",
+                "Opciones de Pago": "Payment Options",
+                "Opciones de Pago (marca las que apliquen)": "Payment Options (check all that apply)",
+                "Pagado": "Paid",
+                "Transferencia": "Bank Transfer",
+                "Nómina": "Payroll",
+                "Efectivo": "Cash",
+                "Vales": "Vouchers",
+                "Notas de Pago": "Payment Notes",
+                "Guardar registro": "Save record",
+                "Modificar": "Modify",
+                "Eliminar": "Delete",
+                "Acción": "Action",
+                "Fecha": "Date",
+                "Depto Idea": "Idea Dept",
+                "Nombre": "Name",
+                "Depto Admin": "Admin Dept",
+                "Opciones Pago": "Payment Options",
+                "Notas Pago": "Payment Notes",
+                "Insertar": "Insert",
+                "Gráficas": "Charts",
+                "Salir": "Log out",
+                "Pendiente": "Pending",
+                "Si": "Yes",
+                "Sí": "Yes",
+                "No": "No",
+                "(En blanco)": "(Blank)",
+                "En Proceso": "In Progress",
+                "No Viable": "Not Viable",
+                "Registro insertado correctamente.": "Record inserted successfully.",
+                "Registro modificado correctamente.": "Record modified successfully.",
+                "Registro eliminado.": "Record deleted."
+            };
+
+            const placeholders = {
+                "Escribe notas o detalles del pago...": "Write payment notes or details...",
+                "Escribe notas de pago...": "Write payment notes..."
+            };
+
+            function traducirNodo(node) {
+                if (node.nodeType === Node.TEXT_NODE) {
+                    const raw = node.nodeValue;
+                    const trimmed = raw.trim();
+                    if (trimmed && dict[trimmed]) {
+                        node.nodeValue = raw.replace(trimmed, dict[trimmed]);
+                    }
+                } else if (node.nodeType === Node.ELEMENT_NODE && node.tagName !== "SCRIPT" && node.tagName !== "STYLE") {
+                    if (node.placeholder && placeholders[node.placeholder]) {
+                        node.placeholder = placeholders[node.placeholder];
+                    }
+                    node.childNodes.forEach(traducirNodo);
+                }
+            }
+
+            const delForm = document.getElementById("form-delete");
+            if (delForm) {
+                delForm.setAttribute("onsubmit", "return confirm('Are you sure you want to delete this record?');");
+            }
+
+            document.title = "Admin Panel - Suggestion System";
+            traducirNodo(document.body);
+        })();
+    </script>
+    {% endif %}
+</body>
+
+</html>

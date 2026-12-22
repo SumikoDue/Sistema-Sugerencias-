@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="{{ 'en' if lang == 'en' else 'es' }}">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23facc15' stroke='%231f2937' stroke-width='1.8'%3E%3Cpath d='M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7c.7.5 1 1.3 1 2.3h6c0-1 .3-1.8 1-2.3A7 7 0 0 0 12 2z'/%3E%3C/svg%3E">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Raleway:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <title>Usuario - Sistema de sugerencia</title>
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+        
+        body {
+            margin: 0;
+            min-height: 100vh;
+            background: #f4f6f9;
+            font-family: Arial, sans-serif;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        h1,
+        h2,
+        h3,
+        button,
+        .btn,
+        label {
+            font-family: 'Raleway', sans-serif;
+        }
+        
+        .topbar {
+            background: #0b3979;
+            color: #ffffff;
+            padding: 18px 28px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.12);
+        }
+        
+        .topbar h1 {
+            margin: 0;
+            font-size: 24px;
+            font-weight: 700;
+            color: #ffffff;
+        }
+        
+        .main-container {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 24px;
+        }
+        
+        .card {
+            background: #ffffff;
+            width: 100%;
+            max-width: 500px;
+            padding: 36px 32px;
+            border-radius: 14px;
+            box-shadow: 0 10px 28px rgba(11, 57, 121, 0.10);
+            text-align: center;
+        }
+        
+        .card h2 {
+            margin: 0 0 8px;
+            color: #0b3979;
+            font-size: 22px;
+        }
+        
+        p.subtitle {
+            margin: 0 0 26px;
+            color: #64748b;
+            font-size: 15px;
+        }
+        
+        .btn-group {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+        
+        .btn {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            text-decoration: none;
+            padding: 16px 22px;
+            border-radius: 10px;
+            font-weight: 700;
+            font-size: 16px;
+            background: #0b3979;
+            color: #ffffff;
+            transition: background 0.2s ease, transform 0.1s ease;
+        }
+        
+        .btn:hover {
+            background: #082b5c;
+            transform: translateY(-1px);
+        }
+        
+        .btn-back {
+            margin-top: 22px;
+            display: inline-block;
+            color: #0b3979;
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: 600;
+            font-family: 'Raleway', sans-serif;
+        }
+        
+        .btn-back:hover {
+            text-decoration: underline;
+        }
+        
+        .flash {
+            padding: 12px 16px;
+            border-radius: 8px;
+            margin-bottom: 18px;
+            font-size: 14px;
+            text-align: left;
+        }
+        
+        .flash-success {
+            background: #dcfce7;
+            color: #166534;
+            border: 1px solid #86efac;
+        }
+        
+        .flash-error {
+            background: #fee2e2;
+            color: #991b1b;
+            border: 1px solid #fca5a5;
+        }
+    </style>
+</head>
+
+<body>
+    <header class="topbar">
+        <h1>Portal de Usuario</h1>
+    </header>
+
+    <main class="main-container">
+        <div class="card">
+            <h2>¿Qué deseas hacer hoy?</h2>
+            <p class="subtitle">Registra una mejora o consulta el estatus de tus propuestas</p>
+
+            {% with messages = get_flashed_messages(with_categories=true) %} {% if messages %} {% for category, message in messages %}
+            <div class="flash flash-{{ category }}">{{ message }}</div>
+            {% endfor %} {% endif %} {% endwith %}
+
+            <div class="btn-group">
+                <a class="btn" href="{{ url_for('user_form') }}">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7c.7.5 1 1.3 1 2.3h6c0-1 .3-1.8 1-2.3A7 7 0 0 0 12 2z"/>
+                    </svg>
+                    <span>Nueva idea</span>
+                </a>
+                <a class="btn" href="{{ url_for('user_status') }}">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <circle cx="11" cy="11" r="8"></circle>
+                        <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                    </svg>
+                    <span>Se aprobó mi idea</span>
+                </a>
+            </div>
+
+            <a class="btn-back" href="{{ url_for('index') }}">← Volver al inicio</a>
+        </div>
+    </main>
+
+    {% if lang == 'en' %}
+    <script>
+        (function() {
+            const dict = {
+                "Portal de Usuario": "User Portal",
+                "¿Qué deseas hacer hoy?": "What would you like to do today?",
+                "Registra una mejora o consulta el estatus de tus propuestas": "Submit an improvement or check the status of your proposals",
+                "Nueva idea": "New idea",
+                "Se aprobó mi idea": "Was my idea approved",
+                "← Volver al inicio": "← Back to home",
+                "¡Tu idea se guardó correctamente!": "Your idea was saved successfully!"
+            };
+
+            function traducirNodo(node) {
+                if (node.nodeType === Node.TEXT_NODE) {
+                    const raw = node.nodeValue;
+                    const trimmed = raw.trim();
+                    if (trimmed && dict[trimmed]) {
+                        node.nodeValue = raw.replace(trimmed, dict[trimmed]);
+                    }
+                } else if (node.nodeType === Node.ELEMENT_NODE && node.tagName !== "SCRIPT" && node.tagName !== "STYLE") {
+                    node.childNodes.forEach(traducirNodo);
+                }
+            }
+
+            document.title = "User - Suggestion System";
+            traducirNodo(document.body);
+        })();
+    </script>
+    {% endif %}
+</body>
+
+</html>

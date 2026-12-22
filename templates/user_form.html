@@ -1,0 +1,524 @@
+<!DOCTYPE html>
+<html lang="{{ 'en' if lang == 'en' else 'es' }}">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23facc15' stroke='%231f2937' stroke-width='1.8'%3E%3Cpath d='M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7c.7.5 1 1.3 1 2.3h6c0-1 .3-1.8 1-2.3A7 7 0 0 0 12 2z'/%3E%3C/svg%3E">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Raleway:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <title id="page-title">Nueva idea - Sistema de sugerencia</title>
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+        
+        body {
+            margin: 0;
+            min-height: 100vh;
+            background: #f4f6f9;
+            font-family: Arial, sans-serif;
+            color: #1e293b;
+        }
+        
+        h1,
+        h2,
+        h3,
+        button,
+        .btn,
+        label,
+        .question-title {
+            font-family: 'Raleway', sans-serif;
+        }
+        
+        .topbar {
+            background: #0b3979;
+            color: #ffffff;
+            padding: 18px 28px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            flex-wrap: wrap;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.12);
+        }
+        
+        .topbar h1 {
+            margin: 0;
+            font-size: 24px;
+            font-weight: 700;
+            color: #ffffff;
+        }
+        
+        .lang-switch {
+            display: inline-flex;
+            gap: 6px;
+            background: rgba(255, 255, 255, 0.14);
+            padding: 4px;
+            border-radius: 8px;
+        }
+        
+        .lang-btn {
+            border: 0;
+            background: transparent;
+            color: #ffffff;
+            padding: 6px 12px;
+            border-radius: 6px;
+            font-weight: 700;
+            font-size: 13px;
+            cursor: pointer;
+        }
+        
+        .lang-btn.active {
+            background: #ffffff;
+            color: #0b3979;
+        }
+        
+        .main-container {
+            max-width: 760px;
+            margin: 28px auto;
+            padding: 0 20px 36px;
+        }
+        
+        .card {
+            background: #ffffff;
+            padding: 32px 28px;
+            border-radius: 14px;
+            box-shadow: 0 10px 28px rgba(11, 57, 121, 0.10);
+        }
+        
+        .card h2 {
+            margin: 0 0 8px;
+            color: #0b3979;
+            font-size: 22px;
+        }
+        
+        .subtitle {
+            margin: 0 0 22px;
+            color: #64748b;
+            font-size: 14px;
+        }
+        
+        .step-box {
+            display: none;
+        }
+        
+        .step-box.active {
+            display: block;
+        }
+        
+        .form-group {
+            margin-bottom: 18px;
+        }
+        
+        .question-title,
+        label {
+            display: block;
+            font-weight: 700;
+            font-size: 14px;
+            margin-bottom: 7px;
+            color: #1e293b;
+        }
+        
+        .hint {
+            display: block;
+            font-size: 12px;
+            color: #64748b;
+            margin-bottom: 8px;
+        }
+        
+        input[type="text"],
+        input[type="date"],
+        select,
+        textarea {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1.5px solid #cbd5e1;
+            border-radius: 8px;
+            font-size: 14px;
+            background: #ffffff;
+        }
+        
+        input:focus,
+        select:focus,
+        textarea:focus {
+            outline: none;
+            border-color: #0b3979;
+        }
+        
+        textarea {
+            min-height: 85px;
+            resize: vertical;
+        }
+        
+        .checks-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 10px;
+        }
+        
+        .check-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 12px;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            background: #f8fafc;
+            font-weight: 600;
+            font-size: 13px;
+            cursor: pointer;
+            margin: 0;
+        }
+        
+        .check-item input {
+            width: auto;
+            margin: 0;
+        }
+        
+        .btn {
+            background: #0b3979;
+            color: #ffffff;
+            border: 0;
+            padding: 13px 22px;
+            border-radius: 10px;
+            font-size: 15px;
+            font-weight: 700;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+        
+        .btn:hover {
+            background: #082b5c;
+        }
+        
+        .btn-sec {
+            background: #e2e8f0;
+            color: #1e293b;
+        }
+        
+        .btn-sec:hover {
+            background: #cbd5e1;
+        }
+        
+        .actions-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-top: 22px;
+        }
+        
+        .btn-back {
+            margin-top: 20px;
+            display: inline-block;
+            color: #0b3979;
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: 700;
+            font-family: 'Raleway', sans-serif;
+        }
+        
+        .btn-back:hover {
+            text-decoration: underline;
+        }
+        
+        .flash {
+            padding: 12px 16px;
+            border-radius: 8px;
+            margin-bottom: 18px;
+            font-size: 14px;
+            font-weight: 600;
+        }
+        
+        .flash-error {
+            background: #fee2e2;
+            color: #991b1b;
+            border: 1px solid #fca5a5;
+        }
+        
+        .flash-success {
+            background: #dcfce7;
+            color: #166534;
+            border: 1px solid #86efac;
+        }
+    </style>
+</head>
+
+<body>
+    <header class="topbar">
+        <h1 id="topbar-title">Registrar Nueva Idea</h1>
+        <div class="lang-switch" role="group" aria-label="Selector de idioma">
+            <button type="button" id="btn-es" class="lang-btn" onclick="setIdioma('Español')">Español</button>
+            <button type="button" id="btn-en" class="lang-btn" onclick="setIdioma('English')">English</button>
+        </div>
+    </header>
+
+    <main class="main-container">
+        <div class="card">
+            <h2 id="form-heading">Comparte tu sugerencia de mejora</h2>
+            <p id="form-subtitle" class="subtitle">Completa los datos para registrar tu idea en el sistema</p>
+
+            {% with messages = get_flashed_messages(with_categories=true) %} {% if messages %} {% for category, message in messages %}
+            <div class="flash flash-{{ category }}">{{ message }}</div>
+            {% endfor %} {% endif %} {% endwith %}
+
+            <form id="idea-form" method="POST" action="{{ url_for('user_form') }}" onsubmit="return validarEnvio()">
+                <!-- Paso 1: Idioma y datos iniciales -->
+                <div id="step-1" class="step-box {% if not paso_formulario %}active{% endif %}">
+                    <div class="form-group">
+                        <label id="lbl-idioma" for="idioma">Idioma / Language</label>
+                        <select id="idioma" name="idioma" onchange="aplicarIdioma(this.value)">
+                            <option value="Español">Español</option>
+                            <option value="English">English</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label id="lbl-fecha" for="fecha_registro">Fecha de registro</label>
+                        <input type="date" id="fecha_registro" name="fecha_registro" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label id="lbl-sap" for="numero_sap">Número SAP</label>
+                        <input type="text" id="numero_sap" name="numero_sap" placeholder="Ej. 100452" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label id="lbl-nombre" for="nombre_completo">Nombre completo</label>
+                        <input type="text" id="nombre_completo" name="nombre_completo" placeholder="Tu nombre y apellido" required>
+                    </div>
+
+                    <div class="actions-row">
+                        <button type="button" id="btn-continuar" class="btn" onclick="irAPaso2()">Continuar →</button>
+                    </div>
+                </div>
+
+                <!-- Paso 2: Detalles de la idea -->
+                <div id="step-2" class="step-box {% if paso_formulario %}active{% endif %}">
+                    <div class="form-group">
+                        <label id="lbl-area" for="area_estacion">Área o estación</label>
+                        <input type="text" id="area_estacion" name="area_estacion" placeholder="Ej. Línea de ensamble, Almacén, Procesos..." required>
+                    </div>
+
+                    <div class="form-group">
+                        <span id="lbl-deptos" class="question-title">Departamentos relacionados con la idea</span>
+                        <span id="hint-deptos" class="hint">Selecciona 1 o 2 opciones</span>
+                        <div class="checks-grid">
+                            <label class="check-item"><input type="checkbox" name="departamentos_idea" value="Producción"> <span class="opt-depto" data-es="Producción" data-en="Production">Producción</span></label>
+                            <label class="check-item"><input type="checkbox" name="departamentos_idea" value="Calidad"> <span class="opt-depto" data-es="Calidad" data-en="Quality">Calidad</span></label>
+                            <label class="check-item"><input type="checkbox" name="departamentos_idea" value="Mantenimiento"> <span class="opt-depto" data-es="Mantenimiento" data-en="Maintenance">Mantenimiento</span></label>
+                            <label class="check-item"><input type="checkbox" name="departamentos_idea" value="Logística"> <span class="opt-depto" data-es="Logística" data-en="Logistics">Logística</span></label>
+                            <label class="check-item"><input type="checkbox" name="departamentos_idea" value="Procesos"> <span class="opt-depto" data-es="Procesos" data-en="Processes">Procesos</span></label>
+                            <label class="check-item"><input type="checkbox" name="departamentos_idea" value="Seguridad"> <span class="opt-depto" data-es="Seguridad" data-en="Safety">Seguridad</span></label>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <span id="lbl-reducir" class="question-title">¿Qué ayuda a reducir o eliminar?</span>
+                        <span id="hint-reducir" class="hint">Selecciona 1 o 2 opciones</span>
+                        <div class="checks-grid">
+                            <label class="check-item"><input type="checkbox" name="reducir_eliminar" value="Defectos / Errores"> <span class="opt-red" data-es="Defectos / Errores" data-en="Defects / Errors">Defectos / Errores</span></label>
+                            <label class="check-item"><input type="checkbox" name="reducir_eliminar" value="Tiempos muertos"> <span class="opt-red" data-es="Tiempos muertos" data-en="Downtime">Tiempos muertos</span></label>
+                            <label class="check-item"><input type="checkbox" name="reducir_eliminar" value="Desperdicio / Material"> <span class="opt-red" data-es="Desperdicio / Material" data-en="Waste / Material">Desperdicio / Material</span></label>
+                            <label class="check-item"><input type="checkbox" name="reducir_eliminar" value="Riesgos / Seguridad"> <span class="opt-red" data-es="Riesgos / Seguridad" data-en="Risks / Safety">Riesgos / Seguridad</span></label>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label id="lbl-titulo" for="titulo_idea">Título de la idea</label>
+                        <input type="text" id="titulo_idea" name="titulo_idea" placeholder="Escribe un título breve y claro" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label id="lbl-situacion" for="situacion_actual">Situación actual</label>
+                        <textarea id="situacion_actual" name="situacion_actual" placeholder="Describe cómo funciona hoy o cuál es el problema..." required></textarea>
+                    </div>
+
+                    <div class="form-group">
+                        <label id="lbl-beneficio" for="idea_beneficio">Idea y beneficio esperado</label>
+                        <textarea id="idea_beneficio" name="idea_beneficio" placeholder="Explica tu propuesta y qué beneficio aporta..." required></textarea>
+                    </div>
+
+                    <div class="actions-row">
+                        <button type="button" id="btn-anterior" class="btn btn-sec" onclick="irAPaso1()">← Anterior</button>
+                        <button type="submit" id="btn-enviar" class="btn">Enviar idea</button>
+                    </div>
+                </div>
+            </form>
+
+            <a id="link-volver" class="btn-back" href="{{ url_for('user_menu') }}">← Volver al menú de usuario</a>
+        </div>
+    </main>
+
+    <script>
+        const textos = {
+            "Español": {
+                pageTitle: "Nueva idea - Sistema de sugerencia",
+                topbar: "Registrar Nueva Idea",
+                heading: "Comparte tu sugerencia de mejora",
+                subtitle: "Completa los datos para registrar tu idea en el sistema",
+                idioma: "Idioma / Language",
+                fecha: "Fecha de registro",
+                sap: "Número SAP",
+                sapPh: "Ej. 100452",
+                nombre: "Nombre completo",
+                nombrePh: "Tu nombre y apellido",
+                continuar: "Continuar →",
+                area: "Área o estación",
+                areaPh: "Ej. Línea de ensamble, Almacén, Procesos...",
+                deptos: "Departamentos relacionados con la idea",
+                reducir: "¿Qué ayuda a reducir o eliminar?",
+                hintMax2: "Selecciona 1 o 2 opciones",
+                titulo: "Título de la idea",
+                tituloPh: "Escribe un título breve y claro",
+                situacion: "Situación actual",
+                situacionPh: "Describe cómo funciona hoy o cuál es el problema...",
+                beneficio: "Idea y beneficio esperado",
+                beneficioPh: "Explica tu propuesta y qué beneficio aporta...",
+                anterior: "← Anterior",
+                enviar: "Enviar idea",
+                volver: "← Volver al menú de usuario",
+                msgPaso1: "Completa la fecha de registro, tu número SAP y tu nombre completo para continuar.",
+                msgChecks: "Selecciona entre 1 y 2 opciones en departamentos y en reducir/eliminar."
+            },
+            "English": {
+                pageTitle: "New Idea - Suggestion System",
+                topbar: "Submit a New Idea",
+                heading: "Share your improvement suggestion",
+                subtitle: "Fill in the details below to submit your idea",
+                idioma: "Language / Idioma",
+                fecha: "Registration date",
+                sap: "SAP Number",
+                sapPh: "E.g. 100452",
+                nombre: "Full name",
+                nombrePh: "Your first and last name",
+                continuar: "Continue →",
+                area: "Area or station",
+                areaPh: "E.g. Assembly line, Warehouse, Processes...",
+                deptos: "Departments related to the idea",
+                reducir: "What does it help reduce or eliminate?",
+                hintMax2: "Select 1 or 2 options",
+                titulo: "Idea title",
+                tituloPh: "Write a brief, clear title",
+                situacion: "Current situation",
+                situacionPh: "Describe how it works today or what the problem is...",
+                beneficio: "Idea and expected benefit",
+                beneficioPh: "Explain your proposal and what benefit it brings...",
+                anterior: "← Back",
+                enviar: "Submit idea",
+                volver: "← Back to user menu",
+                msgPaso1: "Please fill in the registration date, SAP number, and full name to continue.",
+                msgChecks: "Please select 1 or 2 options for both departments and reduce/eliminate."
+            }
+        };
+
+        const idiomaGlobal = "{{ 'English' if lang == 'en' else 'Español' }}";
+        let idiomaActual = idiomaGlobal;
+
+        function setIdioma(lang) {
+            document.getElementById("idioma").value = lang;
+            aplicarIdioma(lang);
+            const code = lang === "English" ? "en" : "es";
+            fetch(`/set-lang/${code}`, {
+                headers: {
+                    "X-Requested-With": "XMLHttpRequest"
+                }
+            }).catch(() => {});
+        }
+
+        function aplicarIdioma(lang) {
+            idiomaActual = textos[lang] ? lang : "Español";
+            const t = textos[idiomaActual];
+
+            document.getElementById("page-title").textContent = t.pageTitle;
+            document.getElementById("topbar-title").textContent = t.topbar;
+            document.getElementById("form-heading").textContent = t.heading;
+            document.getElementById("form-subtitle").textContent = t.subtitle;
+            document.getElementById("lbl-idioma").textContent = t.idioma;
+            document.getElementById("lbl-fecha").textContent = t.fecha;
+            document.getElementById("lbl-sap").textContent = t.sap;
+            document.getElementById("numero_sap").placeholder = t.sapPh;
+            document.getElementById("lbl-nombre").textContent = t.nombre;
+            document.getElementById("nombre_completo").placeholder = t.nombrePh;
+            document.getElementById("btn-continuar").textContent = t.continuar;
+            document.getElementById("lbl-area").textContent = t.area;
+            document.getElementById("area_estacion").placeholder = t.areaPh;
+            document.getElementById("lbl-deptos").textContent = t.deptos;
+            document.getElementById("hint-deptos").textContent = t.hintMax2;
+            document.getElementById("lbl-reducir").textContent = t.reducir;
+            document.getElementById("hint-reducir").textContent = t.hintMax2;
+            document.getElementById("lbl-titulo").textContent = t.titulo;
+            document.getElementById("titulo_idea").placeholder = t.tituloPh;
+            document.getElementById("lbl-situacion").textContent = t.situacion;
+            document.getElementById("situacion_actual").placeholder = t.situacionPh;
+            document.getElementById("lbl-beneficio").textContent = t.beneficio;
+            document.getElementById("idea_beneficio").placeholder = t.beneficioPh;
+            document.getElementById("btn-anterior").textContent = t.anterior;
+            document.getElementById("btn-enviar").textContent = t.enviar;
+            document.getElementById("link-volver").textContent = t.volver;
+
+            const esEnglish = idiomaActual === "English";
+            document.querySelectorAll(".opt-depto, .opt-red").forEach(el => {
+                el.textContent = esEnglish ? el.dataset.en : el.dataset.es;
+            });
+
+            document.getElementById("btn-es").classList.toggle("active", !esEnglish);
+            document.getElementById("btn-en").classList.toggle("active", esEnglish);
+        }
+
+        function irAPaso2() {
+            const fecha = document.getElementById("fecha_registro").value.trim();
+            const sap = document.getElementById("numero_sap").value.trim();
+            const nombre = document.getElementById("nombre_completo").value.trim();
+
+            if (!fecha || !sap || !nombre) {
+                alert(textos[idiomaActual].msgPaso1);
+                return;
+            }
+            document.getElementById("step-1").classList.remove("active");
+            document.getElementById("step-2").classList.add("active");
+        }
+
+        function irAPaso1() {
+            document.getElementById("step-2").classList.remove("active");
+            document.getElementById("step-1").classList.add("active");
+        }
+
+        function validarEnvio() {
+            const deptos = document.querySelectorAll('input[name="departamentos_idea"]:checked').length;
+            const red = document.querySelectorAll('input[name="reducir_eliminar"]:checked').length;
+
+            if (deptos < 1 || deptos > 2 || red < 1 || red > 2) {
+                alert(textos[idiomaActual].msgChecks);
+                return false;
+            }
+            return true;
+        }
+
+        ["departamentos_idea", "reducir_eliminar"].forEach(name => {
+            document.querySelectorAll(`input[name="${name}"]`).forEach(chk => {
+                chk.addEventListener("change", () => {
+                    const checked = document.querySelectorAll(`input[name="${name}"]:checked`);
+                    if (checked.length > 2) {
+                        chk.checked = false;
+                    }
+                });
+            });
+        });
+
+        const fechaInput = document.getElementById("fecha_registro");
+        if (fechaInput && !fechaInput.value) {
+            fechaInput.value = new Date().toISOString().split("T")[0];
+        }
+
+        document.getElementById("idioma").value = idiomaGlobal;
+        aplicarIdioma(idiomaGlobal);
+    </script>
+</body>
+
+</html>
